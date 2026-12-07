@@ -601,7 +601,7 @@ public:
     table &operator<<(const table_manipulator &arg)
     {
         if (arg.value == header.value)
-            ft_set_cell_prop(table_, FT_CUR_ROW, FT_ANY_ROW, FT_CPROP_ROW_TYPE, FT_ROW_HEADER);
+            ft_set_cell_prop(table_, FT_CUR_ROW, FT_ANY_COLUMN, FT_CPROP_ROW_TYPE, FT_ROW_HEADER);
         else if (arg.value == endr.value)
             ft_ln(table_);
         else if (arg.value == separator.value)
