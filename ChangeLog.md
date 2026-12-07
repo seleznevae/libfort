@@ -3,6 +3,7 @@
 ### Bug fixes
 
 - Count emoji and pictographs with East Asian Width `W` (Unicode 15.0) as two columns wide when calculating width of utf8 strings, so tables with emoji are aligned correctly (#77).
+- Fix `ft_erase_range` using current row index instead of current column index when `FT_CUR_COLUMN` is passed as column argument.
 
 ### Internal
 

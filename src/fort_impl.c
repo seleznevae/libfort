@@ -262,9 +262,9 @@ int ft_erase_range(ft_table_t *table,
         bottom_right_row = table->cur_row;
 
     if (top_left_col == FT_CUR_COLUMN)
-        top_left_col = table->cur_row;
+        top_left_col = table->cur_col;
     if (bottom_right_col == FT_CUR_COLUMN)
-        bottom_right_col = table->cur_row;
+        bottom_right_col = table->cur_col;
 
     if (top_left_row > bottom_right_row || top_left_col > bottom_right_col)
         return FT_EINVAL;

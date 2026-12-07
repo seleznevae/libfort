@@ -2106,5 +2106,43 @@ void test_table_erase(void)
         ft_destroy_table(table);
     }
 
+    WHEN("Erase current cell (FT_CUR_ROW, FT_CUR_COLUMN)") {
+        ft_table_t *table = create_test_table();
+        /* row != col to distinguish cur_row from cur_col */
+        ft_set_cur_cell(table, 1, 2);
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table,
+                                                 FT_CUR_ROW, FT_CUR_COLUMN,
+                                                 FT_CUR_ROW, FT_CUR_COLUMN)));
 
+        const char *table_str = ft_to_string(table);
+        assert_true(table_str != NULL);
+        const char *table_str_etalon =
+            "+----+----+----+\n"
+            "| 00 | 01 | 02 |\n"
+            "| 10 | 11 |    |\n"
+            "| 20 | 21 | 22 |\n"
+            "+----+----+----+\n";
+        assert_str_equal(table_str, table_str_etalon);
+        ft_destroy_table(table);
+    }
+
+    WHEN("Erase current column (FT_CUR_COLUMN)") {
+        ft_table_t *table = create_test_table();
+        /* row != col to distinguish cur_row from cur_col */
+        ft_set_cur_cell(table, 0, 2);
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table,
+                                                 0, FT_CUR_COLUMN,
+                                                 999, FT_CUR_COLUMN)));
+
+        const char *table_str = ft_to_string(table);
+        assert_true(table_str != NULL);
+        const char *table_str_etalon =
+            "+----+----+\n"
+            "| 00 | 01 |\n"
+            "| 10 | 11 |\n"
+            "| 20 | 21 |\n"
+            "+----+----+\n";
+        assert_str_equal(table_str, table_str_etalon);
+        ft_destroy_table(table);
+    }
 }
