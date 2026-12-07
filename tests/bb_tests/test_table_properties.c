@@ -647,6 +647,37 @@ void test_table_cell_properties(void)
         ft_destroy_table(table);
     }
 
+    WHEN("Cell span in current cell (FT_CUR_ROW, FT_CUR_COLUMN)") {
+        set_test_properties_as_default();
+
+        table = ft_create_table();
+        assert_true(table != NULL);
+        ft_set_cell_prop(table, FT_ANY_ROW, FT_ANY_COLUMN, FT_CPROP_BOTTOM_PADDING, 0);
+        ft_set_cell_prop(table, FT_ANY_ROW, FT_ANY_COLUMN, FT_CPROP_TOP_PADDING, 0);
+
+        assert_true(ft_write_ln(table, "00", "01", "02") == FT_SUCCESS);
+        assert_true(ft_write_ln(table, "10", "11", "12") == FT_SUCCESS);
+        assert_true(ft_write_ln(table, "20", "21", "22") == FT_SUCCESS);
+
+        /* row != col to distinguish cur_row from cur_col */
+        ft_set_cur_cell(table, 1, 0);
+        int n = ft_set_cell_span(table, FT_CUR_ROW, FT_CUR_COLUMN, 2);
+        assert_true(n == FT_SUCCESS);
+
+        const char *table_str = ft_to_string(table);
+        assert_true(table_str != NULL);
+        const char *table_str_etalon =
+            "+----+----+----+\n"
+            "| 00 | 01 | 02 |\n"
+            "+----+----+----+\n"
+            "|      10 | 12 |\n"
+            "+----+----+----+\n"
+            "| 20 | 21 | 22 |\n"
+            "+----+----+----+\n";
+        assert_str_equal(table_str, table_str_etalon);
+        ft_destroy_table(table);
+    }
+
     WHEN("Cells with spans and with a lot of text in them") {
         set_test_properties_as_default();
 
