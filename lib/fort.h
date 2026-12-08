@@ -409,6 +409,16 @@ FT_API size_t ft_col_count(const ft_table_t *table);
  *  Range of cells is determined by 2 points (top-left and bottom-right) (both
  *  ends are included).
  *
+ *  - Erased cells are removed from their rows: cells to the right of the
+ *    range are shifted left.
+ *  - Rows of the range that have no cells left after erasure are removed
+ *    (together with their separators): rows below are shifted up.
+ *  - The range may go beyond the table: only existing cells are erased. If
+ *    the range doesn't contain any existing cell (e.g. it lies below the last
+ *    row, to the right of the last cell of every row or the table is empty),
+ *    the table is not changed and the function succeeds.
+ *  - FT_CUR_ROW and FT_CUR_COLUMN can be used as row and column numbers.
+ *
  * @param table
  *   Pointer to formatted table.
  * @param top_left_row
@@ -421,7 +431,13 @@ FT_API size_t ft_col_count(const ft_table_t *table);
  *   Column number of the bottom right cell in the range.
  * @return
  *   - 0 - Operation was successfully implemented
- *   - (<0): In case of error
+ *   - FT_EINVAL - top_left_row > bottom_right_row or
+ *     top_left_col > bottom_right_col
+ *   - (<0): In case of other errors
+ * @note
+ *   Cell properties (set with ft_set_cell_prop) are bound to cell positions,
+ *   not to cells, so they are not shifted together with cells. Current cell
+ *   position is not changed either.
  */
 FT_API int ft_erase_range(ft_table_t *table,
                    size_t top_left_row, size_t top_left_col,

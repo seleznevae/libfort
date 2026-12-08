@@ -269,6 +269,10 @@ int ft_erase_range(ft_table_t *table,
     if (top_left_row > bottom_right_row || top_left_col > bottom_right_col)
         return FT_EINVAL;
 
+    /* Range doesn't contain any existing row */
+    if (top_left_row >= rows_n)
+        return FT_SUCCESS;
+
     f_row_t *row = NULL;
     size_t i = top_left_row;
     while (i < rows_n && i <= bottom_right_row) {

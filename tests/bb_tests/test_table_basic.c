@@ -2106,6 +2106,33 @@ void test_table_erase(void)
         ft_destroy_table(table);
     }
 
+    WHEN("Erase rows after the last row") {
+        ft_table_t *table = create_test_table();
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table, 5, 0, 6, 999)));
+        /* first row right after the last one */
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table, 3, 0, 3, 999)));
+
+        const char *table_str = ft_to_string(table);
+        assert_true(table_str != NULL);
+        const char *table_str_etalon =
+            "+----+----+----+\n"
+            "| 00 | 01 | 02 |\n"
+            "| 10 | 11 | 12 |\n"
+            "| 20 | 21 | 22 |\n"
+            "+----+----+----+\n";
+        assert_str_equal(table_str, table_str_etalon);
+        ft_destroy_table(table);
+    }
+
+    WHEN("Erase from empty table") {
+        ft_table_t *table = ft_create_table();
+        assert_true(table != NULL);
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table, 0, 0, 0, 0)));
+        assert_true(FT_IS_SUCCESS(ft_erase_range(table, 5, 0, 6, 999)));
+        assert_true(ft_is_empty(table));
+        ft_destroy_table(table);
+    }
+
     WHEN("Erase current cell (FT_CUR_ROW, FT_CUR_COLUMN)") {
         ft_table_t *table = create_test_table();
         /* row != col to distinguish cur_row from cur_col */
