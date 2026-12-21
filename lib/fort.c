@@ -2530,7 +2530,7 @@ int cell_printf(f_cell_t *cell, size_t row, f_conv_context_t *cntx, size_t vis_w
     int tmp = 0;
 
     /* todo: Dirty hack with changing buf_len! need refactoring. */
-    /* Also maybe it is better to move all struff with colors to buffers? */
+    /* Also maybe it is better to move all stuff with colors to buffers? */
     char cell_style_tag[TEXT_STYLE_TAG_MAX_SIZE];
     get_style_tag_for_cell(properties, context->row, context->column, cell_style_tag, TEXT_STYLE_TAG_MAX_SIZE);
     buf_len += strlen(cell_style_tag);
@@ -4095,7 +4095,7 @@ int snprint_n_strings_impl(char *buf, size_t length, size_t n, const char *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_len > INT_MAX)
         return -1;
 
@@ -4161,7 +4161,7 @@ int print_n_strings(f_conv_context_t *cntx, size_t n, const char *str)
 #endif /* FT_HAVE_WCHAR */
 #ifdef FT_HAVE_UTF8
         case UTF8_BUF:
-            /* Everying is very strange and differs with W_CHAR_BUF */
+            /* Everything is very strange and differs with W_CHAR_BUF */
             raw_written = u8nprint_n_strings(cntx->u.buf, cntx->raw_avail, n, str);
             if (raw_written < 0) {
                 fprintf(stderr, " raw_written = %d\n", raw_written);
@@ -4236,7 +4236,7 @@ int wsnprint_n_string(wchar_t *buf, size_t length, size_t n, const char *str)
 {
     size_t str_len = strlen(str);
 
-    /* note: maybe it's, better to return -1 in case of multibyte character
+    /* note: maybe it's better to return -1 in case of multibyte character
      * strings (not sure this case is done correctly).
      */
     if (str_len > 1) {
@@ -4282,7 +4282,7 @@ int wsnprint_n_string(wchar_t *buf, size_t length, size_t n, const char *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_len > INT_MAX)
         return -1;
 
@@ -4315,7 +4315,7 @@ int u8nprint_n_strings(void *buf, size_t length, size_t n, const void *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_size > INT_MAX)
         return -1;
 
@@ -4714,15 +4714,15 @@ f_cell_props_t *get_cell_prop_and_create_if_not_exists(f_cell_prop_container_t *
 
 
 FT_INTERNAL
-int get_cell_property_hierarchically(const f_table_properties_t *propertiess, size_t row, size_t column, uint32_t property)
+int get_cell_property_hierarchically(const f_table_properties_t *properties, size_t row, size_t column, uint32_t property)
 {
-    assert(propertiess);
+    assert(properties);
     size_t row_origin = row;
 
     const f_cell_props_t *opt = NULL;
-    if (propertiess->cell_properties != NULL) {
+    if (properties->cell_properties != NULL) {
         while (1) {
-            opt = cget_cell_prop(propertiess->cell_properties, row, column);
+            opt = cget_cell_prop(properties->cell_properties, row, column);
             if (opt != NULL && PROP_IS_SET(opt->properties_flags, property))
                 break;
 
@@ -5719,7 +5719,7 @@ int print_row_separator_impl(f_conv_context_t *cntx,
 
     /* Get cell types
      *
-     * Regions above top row and below bottom row areconsidered full of virtual
+     * Regions above top row and below bottom row are considered full of virtual
      * GROUP_SLAVE_CELL cells
      */
     enum f_cell_type *top_row_types = (enum f_cell_type *)F_MALLOC(sizeof(enum f_cell_type) * cols * 2);
@@ -6150,7 +6150,7 @@ f_row_t *create_row_from_fmt_string(const struct f_string_view  *fmt, va_list *v
         if ((size_t)virtual_sz < string_buffer_width_capacity(buffer))
             break;
 
-        /* Otherwise buffer was too small, so incr. buffer size ant try again. */
+        /* Otherwise buffer was too small, so incr. buffer size and try again. */
         if (!FT_IS_SUCCESS(realloc_string_buffer_without_copy(buffer)))
             goto clear;
     }
@@ -6719,7 +6719,7 @@ size_t buffer_text_visible_height(const f_string_buffer_t *buffer)
 #ifdef FT_HAVE_UTF8
     else if (buffer->type == UTF8_BUF)
         return 1 + utf8chr_count(buffer->str.u8str, '\n');
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
 
     assert(0);
     return 0;
@@ -6767,7 +6767,7 @@ size_t utf8_width(const void *beg, const void *end)
     F_FREE(tmp);
     return result;
 }
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
 
 FT_INTERNAL
 size_t buffer_text_visible_width(const f_string_buffer_t *buffer)
@@ -6816,7 +6816,7 @@ size_t buffer_text_visible_width(const f_string_buffer_t *buffer)
             max_length = MAX(max_length, (size_t)utf8_width(beg, end));
             ++n;
         }
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
     }
 
     return max_length; /* shouldn't be here */

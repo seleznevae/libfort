@@ -240,7 +240,7 @@ int snprint_n_strings_impl(char *buf, size_t length, size_t n, const char *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_len > INT_MAX)
         return -1;
 
@@ -306,7 +306,7 @@ int print_n_strings(f_conv_context_t *cntx, size_t n, const char *str)
 #endif /* FT_HAVE_WCHAR */
 #ifdef FT_HAVE_UTF8
         case UTF8_BUF:
-            /* Everying is very strange and differs with W_CHAR_BUF */
+            /* Everything is very strange and differs with W_CHAR_BUF */
             raw_written = u8nprint_n_strings(cntx->u.buf, cntx->raw_avail, n, str);
             if (raw_written < 0) {
                 fprintf(stderr, " raw_written = %d\n", raw_written);
@@ -381,7 +381,7 @@ int wsnprint_n_string(wchar_t *buf, size_t length, size_t n, const char *str)
 {
     size_t str_len = strlen(str);
 
-    /* note: maybe it's, better to return -1 in case of multibyte character
+    /* note: maybe it's better to return -1 in case of multibyte character
      * strings (not sure this case is done correctly).
      */
     if (str_len > 1) {
@@ -427,7 +427,7 @@ int wsnprint_n_string(wchar_t *buf, size_t length, size_t n, const char *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_len > INT_MAX)
         return -1;
 
@@ -460,7 +460,7 @@ int u8nprint_n_strings(void *buf, size_t length, size_t n, const void *str)
     if (n == 0)
         return 0;
 
-    /* To ensure valid return value it is safely not print such big strings */
+    /* To ensure valid return value it is safer not to print such big strings */
     if (n * str_size > INT_MAX)
         return -1;
 

@@ -425,7 +425,7 @@ size_t buffer_text_visible_height(const f_string_buffer_t *buffer)
 #ifdef FT_HAVE_UTF8
     else if (buffer->type == UTF8_BUF)
         return 1 + utf8chr_count(buffer->str.u8str, '\n');
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
 
     assert(0);
     return 0;
@@ -473,7 +473,7 @@ size_t utf8_width(const void *beg, const void *end)
     F_FREE(tmp);
     return result;
 }
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
 
 FT_INTERNAL
 size_t buffer_text_visible_width(const f_string_buffer_t *buffer)
@@ -522,7 +522,7 @@ size_t buffer_text_visible_width(const f_string_buffer_t *buffer)
             max_length = MAX(max_length, (size_t)utf8_width(beg, end));
             ++n;
         }
-#endif /* FT_HAVE_WCHAR */
+#endif /* FT_HAVE_UTF8 */
     }
 
     return max_length; /* shouldn't be here */

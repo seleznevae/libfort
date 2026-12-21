@@ -160,7 +160,7 @@ int cell_printf(f_cell_t *cell, size_t row, f_conv_context_t *cntx, size_t vis_w
     int tmp = 0;
 
     /* todo: Dirty hack with changing buf_len! need refactoring. */
-    /* Also maybe it is better to move all struff with colors to buffers? */
+    /* Also maybe it is better to move all stuff with colors to buffers? */
     char cell_style_tag[TEXT_STYLE_TAG_MAX_SIZE];
     get_style_tag_for_cell(properties, context->row, context->column, cell_style_tag, TEXT_STYLE_TAG_MAX_SIZE);
     buf_len += strlen(cell_style_tag);

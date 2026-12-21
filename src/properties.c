@@ -370,15 +370,15 @@ f_cell_props_t *get_cell_prop_and_create_if_not_exists(f_cell_prop_container_t *
 
 
 FT_INTERNAL
-int get_cell_property_hierarchically(const f_table_properties_t *propertiess, size_t row, size_t column, uint32_t property)
+int get_cell_property_hierarchically(const f_table_properties_t *properties, size_t row, size_t column, uint32_t property)
 {
-    assert(propertiess);
+    assert(properties);
     size_t row_origin = row;
 
     const f_cell_props_t *opt = NULL;
-    if (propertiess->cell_properties != NULL) {
+    if (properties->cell_properties != NULL) {
         while (1) {
-            opt = cget_cell_prop(propertiess->cell_properties, row, column);
+            opt = cget_cell_prop(properties->cell_properties, row, column);
             if (opt != NULL && PROP_IS_SET(opt->properties_flags, property))
                 break;
 

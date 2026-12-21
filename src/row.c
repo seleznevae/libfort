@@ -340,7 +340,7 @@ int print_row_separator_impl(f_conv_context_t *cntx,
 
     /* Get cell types
      *
-     * Regions above top row and below bottom row areconsidered full of virtual
+     * Regions above top row and below bottom row are considered full of virtual
      * GROUP_SLAVE_CELL cells
      */
     enum f_cell_type *top_row_types = (enum f_cell_type *)F_MALLOC(sizeof(enum f_cell_type) * cols * 2);
@@ -771,7 +771,7 @@ f_row_t *create_row_from_fmt_string(const struct f_string_view  *fmt, va_list *v
         if ((size_t)virtual_sz < string_buffer_width_capacity(buffer))
             break;
 
-        /* Otherwise buffer was too small, so incr. buffer size ant try again. */
+        /* Otherwise buffer was too small, so incr. buffer size and try again. */
         if (!FT_IS_SUCCESS(realloc_string_buffer_without_copy(buffer)))
             goto clear;
     }
