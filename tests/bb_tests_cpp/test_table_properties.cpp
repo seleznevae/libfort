@@ -63,6 +63,47 @@ void test_cpp_table_tbl_properties(void)
 void test_cpp_table_cell_properties(void)
 {
 
+    WHEN("Setting a property for a rectangular range of cells") {
+        set_test_properties_as_default();
+        fort::char_table table = create_cpp_test_int_table(false);
+        fort::char_table expected = table;
+
+        assert_true(table.range(1, 1, 2, 2).set_cell_top_padding(2));
+        assert_true(expected[1][1].set_cell_top_padding(2));
+        assert_true(expected[1][2].set_cell_top_padding(2));
+        assert_true(expected[2][1].set_cell_top_padding(2));
+        assert_true(expected[2][2].set_cell_top_padding(2));
+        assert_string_equal(table.to_string(), expected.to_string());
+    }
+
+    WHEN("Setting row types through a range ending at the current cell") {
+        set_test_properties_as_default();
+        fort::char_table table;
+        assert_true(table.set_border_style(FT_BASIC_STYLE));
+        table << "a" << "b" << fort::endr << "c" << "d" << fort::endr
+              << "e" << "f" << fort::endr << "g" << "h" << fort::endr;
+        fort::char_table expected = table;
+
+        auto cells = table.range(1, 1, FT_CUR_ROW, FT_CUR_COLUMN);
+        table.set_cur_cell(2, 1);
+        assert_true(cells.set_cell_row_type(fort::row_type::header));
+        assert_true(expected[1].set_cell_row_type(fort::row_type::header));
+        assert_true(expected[2].set_cell_row_type(fort::row_type::header));
+        assert_string_equal(table.to_string(), expected.to_string());
+    }
+
+    WHEN("Rejecting reversed ranges and wildcard endpoints") {
+        set_test_properties_as_default();
+        fort::char_table table = create_cpp_test_int_table(false);
+        std::string before = table.to_string();
+
+        assert_true(!table.range(2, 1, 1, 2).set_cell_top_padding(2));
+        assert_true(!table.range(1, 2, 2, 1).set_cell_top_padding(2));
+        assert_true(!table.range(1, 1, FT_ANY_ROW, 2).set_cell_top_padding(2));
+        assert_true(!table.range(1, 1, 2, FT_ANY_COLUMN).set_cell_top_padding(2));
+        assert_string_equal(table.to_string(), before);
+    }
+
     WHEN("Setting property for one cell") {
         set_test_properties_as_default();
 
