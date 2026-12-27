@@ -3,13 +3,16 @@
 
 static int aloc_num = 0;
 static int aloc_lim = 9999;
+static size_t allocated_bytes = 0;
 
 void *test_malloc(size_t size)
 {
     if (aloc_num < aloc_lim) {
         void *result = malloc(size);
-        if (result)
+        if (result) {
             aloc_num++;
+            allocated_bytes += size;
+        }
         return result;
     } else {
         return NULL;
@@ -117,9 +120,29 @@ exit:
     return result;
 }
 
+static void test_sparse_row(void)
+{
+    const size_t skipped_columns = 8;
+    ft_table_t *table = ft_create_table();
+    assert_true(table != NULL);
+
+    ft_set_cur_cell(table, 0, skipped_columns);
+    allocated_bytes = 0;
+    int status = ft_write(table, "x");
+    assert_true(status == FT_SUCCESS);
+    assert_true(ft_col_count(table) == skipped_columns + 1);
+    /* The entire row should cost less than a 1 KiB buffer per skipped cell. */
+    assert_true(allocated_bytes < skipped_columns * 1024);
+
+    ft_destroy_table(table);
+    assert_true(aloc_num == 0);
+}
+
 void test_memory_errors(void)
 {
     ft_set_memory_funcs(&test_malloc, &test_free);
+
+    test_sparse_row();
 
     const int ITER_MAX = 150;
     int i;
