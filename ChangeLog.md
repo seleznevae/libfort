@@ -7,6 +7,10 @@
 - Fix `ft_set_cell_span` ignoring `FT_CUR_COLUMN` passed as column argument (it was not replaced with current column index).
 - Fix crash in `ft_erase_range` when the range of rows lies below the last row of the table or the table is empty.
 
+### Improvements
+
+- Reduce memory usage of empty cells: a 1 KiB buffer is no longer reserved for each of them (#80).
+
 ### Internal
 
 - Add `check_version.py` script and CI step to check that version in headers, CMake files, `ChangeLog.md` and release tag is consistent. CI is also run on release tags now.

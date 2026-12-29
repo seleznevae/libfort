@@ -2,7 +2,8 @@
 #include "fort.h"
 
 static int aloc_num = 0;
-static int aloc_lim = 9999;
+#define ALOC_LIM_DEFAULT 9999
+static int aloc_lim = ALOC_LIM_DEFAULT;
 static size_t allocated_bytes = 0;
 
 void *test_malloc(size_t size)
@@ -131,8 +132,8 @@ static void test_sparse_row(void)
     int status = ft_write(table, "x");
     assert_true(status == FT_SUCCESS);
     assert_true(ft_col_count(table) == skipped_columns + 1);
-    /* The entire row should cost less than a 1 KiB buffer per skipped cell. */
-    assert_true(allocated_bytes < skipped_columns * 1024);
+    /* Empty cells should be cheap: no preallocated text buffers for them. */
+    assert_true(allocated_bytes < skipped_columns * 128);
 
     ft_destroy_table(table);
     assert_true(aloc_num == 0);
@@ -141,8 +142,6 @@ static void test_sparse_row(void)
 void test_memory_errors(void)
 {
     ft_set_memory_funcs(&test_malloc, &test_free);
-
-    test_sparse_row();
 
     const int ITER_MAX = 150;
     int i;
@@ -158,5 +157,16 @@ void test_memory_errors(void)
     }
 
     assert_true(i != ITER_MAX);
+    ft_set_memory_funcs(NULL, NULL);
+}
+
+void test_memory_usage(void)
+{
+    /* Limit might have been lowered by other tests. */
+    aloc_lim = ALOC_LIM_DEFAULT;
+    ft_set_memory_funcs(&test_malloc, &test_free);
+
+    test_sparse_row();
+
     ft_set_memory_funcs(NULL, NULL);
 }
