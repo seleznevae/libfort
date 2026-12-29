@@ -14,7 +14,8 @@ f_cell_t *create_cell(void)
     f_cell_t *cell = (f_cell_t *)F_CALLOC(sizeof(f_cell_t), 1);
     if (cell == NULL)
         return NULL;
-    cell->str_buffer = create_string_buffer(DEFAULT_STR_BUF_SIZE, CHAR_BUF);
+    /* Writes replace the buffer, so an empty cell only needs the terminator. */
+    cell->str_buffer = create_string_buffer(1, CHAR_BUF);
     if (cell->str_buffer == NULL) {
         F_FREE(cell);
         return NULL;
