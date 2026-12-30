@@ -6,6 +6,7 @@
 - Fix `ft_erase_range` using current row index instead of current column index when `FT_CUR_COLUMN` is passed as column argument.
 - Fix `ft_set_cell_span` ignoring `FT_CUR_COLUMN` passed as column argument (it was not replaced with current column index).
 - Fix crash in `ft_erase_range` when the range of rows lies below the last row of the table or the table is empty.
+- Replace tabs in cell content with spaces, so that columns stay aligned. Previously, converting a table with tabs in wide character cells to a string failed (#73).
 
 ### Improvements
 
