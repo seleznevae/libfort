@@ -333,6 +333,49 @@ void test_bug_fixes(void)
             ft_destroy_table(table);
         }
     }
+
+    SCENARIO("Issue 73 - each tab in cell content occupies one space") {
+        ft_table_t *table = ft_create_table();
+        char input[] = "a\t\tb\nc\td";
+        ft_write_ln(table, input, "x");
+        ft_set_default_printf_field_separator('\t');
+        ft_printf_ln(table, "text\ty");
+        ft_set_default_printf_field_separator('|');
+
+        const char *table_str = ft_to_string(table);
+        assert_true(table_str != NULL);
+        const char *table_str_etalon =
+            "+------+---+\n"
+            "| a  b | x |\n"
+            "| c d  |   |\n"
+            "| text | y |\n"
+            "+------+---+\n";
+        assert_str_equal(table_str, table_str_etalon);
+        assert_str_equal(input, "a\t\tb\nc\td");
+        ft_destroy_table(table);
+    }
+
+#ifdef FT_HAVE_WCHAR
+    SCENARIO("Issue 73 - tabs in wide cell content") {
+        ft_table_t *table = ft_create_table();
+        ft_wwrite_ln(table, L"a\tb");
+        const wchar_t *table_str = ft_to_wstring(table);
+        assert_true(table_str != NULL);
+        assert_wcs_equal(table_str, L"+-----+\n| a b |\n+-----+\n");
+        ft_destroy_table(table);
+    }
+#endif
+
+#ifdef FT_HAVE_UTF8
+    SCENARIO("Issue 73 - tabs in UTF-8 cell content") {
+        ft_table_t *table = ft_create_table();
+        ft_u8write_ln(table, "中\t文");
+        const char *table_str = ft_to_u8string(table);
+        assert_true(table_str != NULL);
+        assert_str_equal(table_str, "+-------+\n| 中 文 |\n+-------+\n");
+        ft_destroy_table(table);
+    }
+#endif
 }
 
 void test_table_basic(void)

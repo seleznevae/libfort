@@ -354,6 +354,26 @@ f_status realloc_string_buffer_without_copy(f_string_buffer_t *buffer)
 }
 
 
+/* A literal tab would advance to a terminal-dependent column. Normalize the
+ * cell copy after splitting fields, before measuring or printing it. */
+static void replace_tabs(char *str)
+{
+    while ((str = strchr(str, '\t')) != NULL) {
+        *str = ' ';
+        ++str;
+    }
+}
+
+#ifdef FT_HAVE_WCHAR
+static void replace_wide_tabs(wchar_t *str)
+{
+    while ((str = wcschr(str, L'\t')) != NULL) {
+        *str = L' ';
+        ++str;
+    }
+}
+#endif
+
 FT_INTERNAL
 f_status fill_buffer_from_string(f_string_buffer_t *buffer, const char *str)
 {
@@ -364,6 +384,7 @@ f_status fill_buffer_from_string(f_string_buffer_t *buffer, const char *str)
     if (copy == NULL)
         return FT_MEMORY_ERROR;
 
+    replace_tabs(copy);
     F_FREE(buffer->str.data);
     buffer->str.cstr = copy;
     buffer->type = CHAR_BUF;
@@ -383,6 +404,7 @@ f_status fill_buffer_from_wstring(f_string_buffer_t *buffer, const wchar_t *str)
     if (copy == NULL)
         return FT_MEMORY_ERROR;
 
+    replace_wide_tabs(copy);
     F_FREE(buffer->str.data);
     buffer->str.wstr = copy;
     buffer->type = W_CHAR_BUF;
@@ -402,6 +424,7 @@ f_status fill_buffer_from_u8string(f_string_buffer_t *buffer, const void *str)
     if (copy == NULL)
         return FT_MEMORY_ERROR;
 
+    replace_tabs((char *)copy);
     F_FREE(buffer->str.u8str);
     buffer->str.u8str = copy;
     buffer->type = UTF8_BUF;
