@@ -201,6 +201,8 @@ public:
         : ps_row_idx_(row_idx), ps_coll_idx_(coll_idx),
           ps_table_(tbl), set_default_properties_(def) {}
 
+    virtual ~property_owner() = default;
+
     /**
      * Set min width for the specified cell of the table.
      *
@@ -389,7 +391,7 @@ protected:
     table *ps_table_;
     bool set_default_properties_;
 
-    bool set_property(uint32_t property, int value)
+    virtual bool set_property(uint32_t property, int value)
     {
         int status;
         if (set_default_properties_) {
@@ -1069,11 +1071,9 @@ public:
     };
 
     /**
-     * Range of cells.
-     *
-     * @note: at the moment function of property owner will work only on the
-     * top left cell.
-     * @todo: Implement their work on the whole range.
+     * Range of cells, including both corners. Row type applies to each
+     * selected row as a whole. Property setters stop at the first error
+     * and leave previously applied changes in place.
      */
     class cell_range: public property_owner_t
     {
@@ -1099,6 +1099,31 @@ public:
         }
 
     private:
+        bool set_property(uint32_t property, int value) override
+        {
+            const auto first_row = ps_row_idx_ == FT_CUR_ROW ? ps_table_->cur_row() : ps_row_idx_;
+            const auto first_col = ps_coll_idx_ == FT_CUR_COLUMN ? ps_table_->cur_col() : ps_coll_idx_;
+            const auto last_row = bottom_right_row_ == FT_CUR_ROW ? ps_table_->cur_row() : bottom_right_row_;
+            const auto last_col = bottom_right_col_ == FT_CUR_COLUMN ? ps_table_->cur_col() : bottom_right_col_;
+
+            if (first_row > last_row || first_col > last_col
+                || last_row > FT_MAX_ROW_INDEX || last_col > FT_MAX_COL_INDEX)
+                return false;
+
+            for (std::size_t row = first_row; row <= last_row; ++row) {
+                if (property == FT_CPROP_ROW_TYPE) {
+                    if (FT_IS_ERROR(ft_set_cell_prop(ps_table_->table_, row, FT_ANY_COLUMN, property, value)))
+                        return false;
+                    continue;
+                }
+                for (std::size_t col = first_col; col <= last_col; ++col) {
+                    if (FT_IS_ERROR(ft_set_cell_prop(ps_table_->table_, row, col, property, value)))
+                        return false;
+                }
+            }
+            return true;
+        }
+
         std::size_t bottom_right_row_;
         std::size_t bottom_right_col_;
     };
@@ -1236,12 +1261,8 @@ public:
     }
 
     /**
-     * Get range of cells.
-     *
-     * @param col_idx
-     *   Column index.
-     * @return
-     *   table_column object.
+     * Get an inclusive range of cells from the top left to the bottom right.
+     * Use FT_CUR_ROW or FT_CUR_COLUMN to refer to the current position.
      */
     class cell_range
         range(std::size_t top_left_row, std::size_t top_left_col,
